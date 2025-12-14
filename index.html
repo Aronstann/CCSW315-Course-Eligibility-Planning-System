@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Eligibility & Planning System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #0a0e1a 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 71, 161, 0.05);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(18, 18, 18, 0.98);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1565c0 0%, #0d47a1 50%, #1a237e 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.05);
+            pointer-events: none;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 1.15em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 1px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-actions {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9em;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            padding: 35px;
+            background: rgba(30, 30, 30, 0.3);
+        }
+
+        .section {
+            background: rgba(30, 30, 30, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(25, 118, 210, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            will-change: border-color, box-shadow;
+        }
+
+        .section:hover {
+            border-color: rgba(25, 118, 210, 0.4);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .section h2 {
+            color: #64b5f6;
+            margin-bottom: 22px;
+            font-size: 1.9em;
+            border-bottom: 3px solid rgba(25, 118, 210, 0.5);
+            padding-bottom: 12px;
+            text-shadow: 0 2px 8px rgba(25, 118, 210, 0.3);
+            letter-spacing: -0.3px;
+        }
+
+        .info-box {
+            background: rgba(13, 71, 161, 0.15);
+            border-left: 4px solid #1976d2;
+            padding: 18px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .info-box p {
+            margin: 5px 0;
+            color: #b0bec5;
+            line-height: 1.6;
+        }
+
+        .courses-list {
+            max-height: 550px;
+            overflow-y: auto;
+            margin-top: 18px;
+            padding: 15px;
+            background: rgba(18, 18, 18, 0.5);
+            border-radius: 12px;
+            border: 1px solid rgba(25, 118, 210, 0.1);
+        }
+
+        .courses-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .courses-list::-webkit-scrollbar-track {
+            background: rgba(18, 18, 18, 0.5);
+            border-radius: 4px;
+        }
+
+        .courses-list::-webkit-scrollbar-thumb {
+            background: rgba(25, 118, 210, 0.5);
+            border-radius: 4px;
+        }
+
+        .courses-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(25, 118, 210, 0.7);
+        }
+
+        .course-checkbox-item {
+            background: rgba(30, 30, 30, 0.9);
+            border: 1px solid rgba(25, 118, 210, 0.2);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+            will-change: transform;
+        }
+
+        .course-checkbox-item:hover {
+            border-color: rgba(25, 118, 210, 0.5);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            transform: translate3d(4px, 0, 0);
+        }
+
+        .course-checkbox-item.completed {
+            background: rgba(13, 71, 161, 0.25);
+            border-color: rgba(25, 118, 210, 0.5);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .course-checkbox {
+            width: 26px;
+            height: 26px;
+            cursor: pointer;
+            accent-color: #1976d2;
+            filter: drop-shadow(0 2px 4px rgba(25, 118, 210, 0.3));
+        }
+
+        .course-checkbox-info {
+            flex: 1;
+        }
+
+        .course-item-code {
+            font-weight: 700;
+            color: #64b5f6;
+            font-size: 1.15em;
+            text-shadow: 0 2px 8px rgba(25, 118, 210, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        .course-item-name {
+            color: #cfd8dc;
+            font-size: 0.95em;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .course-meta {
+            font-size: 0.85em;
+            color: #90a4ae;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        .grade-select {
+            padding: 10px 14px;
+            border: 1px solid rgba(25, 118, 210, 0.3);
+            border-radius: 8px;
+            font-size: 14px;
+            min-width: 85px;
+            display: none;
+            transition: opacity 0.2s ease;
+            background: rgba(18, 18, 18, 0.95);
+            color: #e0e0e0;
+            cursor: pointer;
+        }
+
+        .grade-select.visible {
+            display: block;
+            opacity: 1;
+        }
+
+        .grade-select:focus {
+            outline: none;
+            border-color: #1976d2;
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(13, 71, 161, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            will-change: transform;
+        }
+
+        .btn:hover {
+            transform: translate3d(0, -3px, 0);
+            box-shadow: 0 8px 25px rgba(13, 71, 161, 0.5);
+        }
+
+        .btn:active {
+            transform: translate3d(0, -1px, 0);
+        }
+
+        .results {
+            margin-top: 25px;
+            padding: 0 35px 35px;
+        }
+
+        .result-section {
+            background: rgba(30, 30, 30, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(25, 118, 210, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .result-section h3 {
+            color: #64b5f6;
+            margin-bottom: 18px;
+            font-size: 1.6em;
+            text-shadow: 0 2px 8px rgba(25, 118, 210, 0.3);
+            letter-spacing: -0.3px;
+        }
+
+        .course-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 18px;
+        }
+
+        .course-card {
+            background: rgba(30, 30, 30, 0.9);
+            border: 1px solid rgba(25, 118, 210, 0.2);
+            border-radius: 14px;
+            padding: 20px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            will-change: transform;
+        }
+
+        .course-card:hover {
+            transform: translate3d(0, -5px, 0);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            border-color: rgba(25, 118, 210, 0.5);
+        }
+
+        .course-card.recommended {
+            background: rgba(13, 71, 161, 0.25);
+            border-color: rgba(25, 118, 210, 0.6);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .course-code {
+            font-weight: 700;
+            font-size: 1.3em;
+            color: #64b5f6;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 8px rgba(25, 118, 210, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        .course-name {
+            color: #cfd8dc;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .course-meta-info {
+            font-size: 0.85em;
+            color: #90a4ae;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 14px;
+            font-size: 0.75em;
+            font-weight: 600;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .difficulty-easy {
+            background: rgba(76, 175, 80, 0.2);
+            color: #81c784;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .difficulty-medium {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffb74d;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .difficulty-hard {
+            background: rgba(244, 67, 54, 0.2);
+            color: #e57373;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+
+        .prerequisites {
+            margin-top: 10px;
+            font-size: 0.8em;
+            color: #90a4ae;
+            line-height: 1.5;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #90a4ae;
+            font-size: 1.1em;
+        }
+
+        .empty-list {
+            text-align: center;
+            padding: 30px;
+            color: #90a4ae;
+            font-style: italic;
+            font-size: 1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-actions">
+                <span class="user-info" id="userInfo"></span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+            <h1>Course Eligibility & Planning System</h1>
+            <p>Plan your academic journey with intelligent course recommendations</p>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <h2>Mark Your Completed Courses</h2>
+                <div class="info-box">
+                    <p>Check the boxes next to courses you have already completed, then select your grade for each completed course.</p>
+                </div>
+                
+                <div class="courses-list" id="coursesList">
+                    </div>
+            </div>
+
+            <div class="section">
+                <button class="btn" onclick="generatePlan()">Generate Eligibility & Plan</button>
+            </div>
+        </div>
+
+        <div class="results" id="results" style="display: none;">
+            <div class="result-section">
+                <h3>Eligible Courses</h3>
+                <p style="color: #6c757d; margin-bottom: 15px;">Courses you can enroll in next semester (all prerequisites met)</p>
+                <div class="course-list" id="eligibleCourses"></div>
+            </div>
+
+            <div class="result-section">
+                <h3>Recommended Plan</h3>
+                <p style="color: #6c757d; margin-bottom: 15px;">Optimal 4-5 courses to maximize your progress</p>
+                <div class="course-list" id="recommendedPlan"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Pre-populated course catalog
+        const courseCatalog = [
+            {
+                "code": "CS101",
+                "name": "Introduction to Programming",
+                "prerequisites": [],
+                "corequisites": [],
+                "difficulty": "easy",
+                "credits": 3
+            },
+            {
+                "code": "CS102",
+                "name": "Data Structures",
+                "prerequisites": ["CS101"],
+                "corequisites": [],
+                "difficulty": "medium",
+                "credits": 3
+            },
+            {
+                "code": "CS201",
+                "name": "Algorithms",
+                "prerequisites": ["CS102"],
+                "corequisites": [],
+                "difficulty": "hard",
+                "credits": 3
+            },
+            {
+                "code": "CS202",
+                "name": "Database Systems",
+                "prerequisites": ["CS102"],
+                "corequisites": [],
+                "difficulty": "medium",
+                "credits": 3
+            },
+            {
+                "code": "CS301",
+                "name": "Software Engineering",
+                "prerequisites": ["CS201", "CS202"],
+                "corequisites": [],
+                "difficulty": "medium",
+                "credits": 4
+            },
+            {
+                "code": "MATH101",
+                "name": "Calculus I",
+                "prerequisites": [],
+                "corequisites": [],
+                "difficulty": "medium",
+                "credits": 4
+            },
+            {
+                "code": "MATH102",
+                "name": "Calculus II",
+                "prerequisites": ["MATH101"],
+                "corequisites": [],
+                "difficulty": "hard",
+                "credits": 4
+            },
+            {
+                "code": "CS203",
+                "name": "Computer Networks",
+                "prerequisites": ["CS102"],
+                "corequisites": [],
+                "difficulty": "medium",
+                "credits": 3
+            },
+            {
+                "code": "CS204",
+                "name": "Operating Systems",
+                "prerequisites": ["CS201"],
+                "corequisites": [],
+                "difficulty": "hard",
+                "credits": 4
+            },
+            {
+                "code": "CS302",
+                "name": "Machine Learning",
+                "prerequisites": ["CS201", "MATH102"],
+                "corequisites": [],
+                "difficulty": "hard",
+                "credits": 3
+            },
+            {
+                "code": "CS303",
+                "name": "Web Development",
+                "prerequisites": ["CS102"],
+                "corequisites": [],
+                "difficulty": "easy",
+                "credits": 3
+            },
+            {
+                "code": "CS304",
+                "name": "Cybersecurity",
+                "prerequisites": ["CS203"],
+                "corequisites": [],
+                "difficulty": "hard",
+                "credits": 3
+            }
+        ];
+
+        // Store completed courses (code and grade)
+        let completedCourses = [];
+        let currentUser = null;
+        // >>> FIX APPLIED HERE: Changed port from 5000 to 8080 <<<
+        const API_BASE = 'http://localhost:8080/api';
+
+        // Check authentication on page load
+        async function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return false;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/verify`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.location.href = '/login.html';
+                    return false;
+                }
+
+                currentUser = JSON.parse(localStorage.getItem('user'));
+                await loadUserCourses();
+                return true;
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                // Redirect on network failure (which happens if the port is wrong)
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/login.html';
+                return false;
+            }
+        }
+
+        // Load user's saved courses from database
+        async function loadUserCourses() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/user/courses`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    completedCourses = data.courses || [];
+                    renderCoursesList();
+                } else {
+                    console.error('Failed to load courses:', response.statusText);
+                }
+            } catch (error) {
+                console.error('Error loading courses:', error);
+            }
+        }
+
+        // Save courses to database
+        async function saveUserCourses() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/user/courses`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ courses: completedCourses })
+                });
+
+                if (!response.ok) {
+                    console.error('Failed to save courses');
+                }
+            } catch (error) {
+                console.error('Error saving courses:', error);
+            }
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login.html';
+        }
+
+        // Render the course list with checkboxes
+        function renderCoursesList() {
+            const listDiv = document.getElementById('coursesList');
+            
+            if (courseCatalog.length === 0) {
+                listDiv.innerHTML = '<div class="empty-list">No courses available.</div>';
+                return;
+            }
+
+            listDiv.innerHTML = courseCatalog.map(course => {
+                const isCompleted = completedCourses.find(c => c.code === course.code);
+                const checked = isCompleted ? 'checked' : '';
+                const gradeValue = isCompleted ? isCompleted.grade : 'A';
+                const completedClass = checked ? 'completed' : '';
+                
+                const prereqText = course.prerequisites.length > 0 
+                    ? `Prerequisites: ${course.prerequisites.join(', ')}` 
+                    : 'No prerequisites';
+                const coreqText = course.corequisites.length > 0 
+                    ? `Co-requisites: ${course.corequisites.join(', ')}` 
+                    : '';
+                
+                return `
+                    <div class="course-checkbox-item ${completedClass}">
+                        <input type="checkbox" 
+                               class="course-checkbox" 
+                               id="course-${course.code}"
+                               data-code="${course.code}"
+                               ${checked}
+                               onchange="toggleCourseCompletion('${course.code}')">
+                        <div class="course-checkbox-info">
+                            <div class="course-item-code">${course.code}</div>
+                            <div class="course-item-name">${course.name}</div>
+                            <div class="course-meta">
+                                ${prereqText}${coreqText ? ' | ' + coreqText : ''} | 
+                                ${course.credits} credits | 
+                                <span class="difficulty-badge difficulty-${course.difficulty}">${course.difficulty.toUpperCase()}</span>
+                            </div>
+                        </div>
+                        <select class="grade-select ${checked ? 'visible' : ''}" 
+                                id="grade-${course.code}"
+                                data-code="${course.code}"
+                                onchange="updateGrade('${course.code}')">
+                            <option value="A" ${gradeValue === 'A' ? 'selected' : ''}>A</option>
+                            <option value="B" ${gradeValue === 'B' ? 'selected' : ''}>B</option>
+                            <option value="C" ${gradeValue === 'C' ? 'selected' : ''}>C</option>
+                            <option value="D" ${gradeValue === 'D' ? 'selected' : ''}>D</option>
+                            <option value="F" ${gradeValue === 'F' ? 'selected' : ''}>F</option>
+                        </select>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleCourseCompletion(code) {
+            const checkbox = document.getElementById(`course-${code}`);
+            const gradeSelect = document.getElementById(`grade-${code}`);
+            const courseItem = checkbox.closest('.course-checkbox-item');
+            
+            if (checkbox.checked) {
+                // Add to completed courses
+                const existingIndex = completedCourses.findIndex(c => c.code === code);
+                if (existingIndex === -1) {
+                    completedCourses.push({ code: code, grade: gradeSelect.value });
+                }
+                gradeSelect.classList.add('visible');
+                courseItem.classList.add('completed');
+            } else {
+                // Remove from completed courses
+                completedCourses = completedCourses.filter(c => c.code !== code);
+                gradeSelect.classList.remove('visible');
+                courseItem.classList.remove('completed');
+            }
+            
+            // Save to database
+            saveUserCourses();
+        }
+
+        function updateGrade(code) {
+            const gradeSelect = document.getElementById(`grade-${code}`);
+            const existingIndex = completedCourses.findIndex(c => c.code === code);
+            
+            if (existingIndex !== -1) {
+                completedCourses[existingIndex].grade = gradeSelect.value;
+            } else {
+                // If somehow the course isn't in completed list, add it
+                completedCourses.push({ code: code, grade: gradeSelect.value });
+            }
+            
+            // Save to database
+            saveUserCourses();
+        }
+
+        // Initialize the page
+        window.onload = async function() {
+            const isAuthenticated = await checkAuth();
+            if (isAuthenticated) {
+                // Display user info
+                if (currentUser) {
+                    document.getElementById('userInfo').textContent = `Welcome, ${currentUser.name}`;
+                }
+                renderCoursesList();
+            }
+        };
+
+        function parseGrade(grade) {
+            // Convert grade to numeric value for comparison
+            const gradeMap = {
+                'A': 4.0, 'A+': 4.0, 'A-': 3.7,
+                'B+': 3.3, 'B': 3.0, 'B-': 2.7,
+                'C+': 2.3, 'C': 2.0, 'C-': 1.7,
+                'D+': 1.3, 'D': 1.0, 'D-': 0.7,
+                'F': 0.0
+            };
+            
+            if (gradeMap[grade.toUpperCase()] !== undefined) {
+                return gradeMap[grade.toUpperCase()];
+            }
+            
+            // If it's a percentage, convert to GPA
+            const num = parseFloat(grade);
+            if (!isNaN(num)) {
+                if (num >= 90) return 4.0;
+                if (num >= 80) return 3.0;
+                if (num >= 70) return 2.0;
+                if (num >= 60) return 1.0;
+                return 0.0;
+            }
+            
+            return 0.0; // Default to F if unrecognized
+        }
+
+        function hasPassedGrade(grade) {
+            const gpa = parseGrade(grade);
+            return gpa >= 1.0; // D or better is passing
+        }
+
+        function checkPrerequisites(course, completedCourses) {
+            // Check if all prerequisites are met
+            if (!course.prerequisites || course.prerequisites.length === 0) {
+                return true;
+            }
+
+            const completedCodes = new Set(completedCourses.map(c => c.code));
+            
+            for (const prereq of course.prerequisites) {
+                if (!completedCodes.has(prereq)) {
+                    return false;
+                }
+                
+                // Check if the prerequisite was passed
+                const completedCourse = completedCourses.find(c => c.code === prereq);
+                if (completedCourse && !hasPassedGrade(completedCourse.grade)) {
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+
+        function getEligibleCourses(catalog, completedCourses) {
+            const completedCodes = new Set(completedCourses.map(c => c.code));
+            
+            return catalog.filter(course => {
+                // Skip if already completed
+                if (completedCodes.has(course.code)) {
+                    return false;
+                }
+                
+                // Check prerequisites
+                return checkPrerequisites(course, completedCourses);
+            });
+        }
+
+        function getDifficultyScore(difficulty) {
+            const scores = { 'easy': 1, 'medium': 2, 'hard': 3 };
+            return scores[difficulty.toLowerCase()] || 2;
+        }
+
+        function calculateRecommendationScore(course, eligibleCourses, completedCourses) {
+            let score = 0;
+            
+            // Factor 1: Course difficulty (prefer medium difficulty for balance)
+            const difficulty = getDifficultyScore(course.difficulty);
+            if (difficulty === 2) score += 10; // Medium is optimal
+            else if (difficulty === 1) score += 5; // Easy is okay
+            else score += 3; // Hard courses get lower priority
+            
+            // Factor 2: Credits (prefer courses with more credits for faster progress)
+            score += course.credits * 2;
+            
+            // Factor 3: Unlock future courses (courses that are prerequisites for many others)
+            const completedCodes = new Set(completedCourses.map(c => c.code));
+            const unlocksCount = courseCatalog.filter(c => 
+                c.code !== course.code && 
+                !completedCodes.has(c.code) &&
+                c.prerequisites && c.prerequisites.includes(course.code)
+            ).length;
+            score += unlocksCount * 15;
+            
+            // Factor 4: Prerequisites count (courses with more prerequisites are usually more advanced/important)
+            const prereqCount = course.prerequisites ? course.prerequisites.length : 0;
+            score += prereqCount * 5;
+            
+            // Factor 5: Balance workload - avoid too many hard courses
+            const hardCoursesCount = eligibleCourses.filter(c => 
+                getDifficultyScore(c.difficulty) === 3
+            ).length;
+            if (difficulty === 3 && hardCoursesCount > 2) {
+                score -= 20; // Penalize if too many hard courses available
+            }
+            
+            return score;
+        }
+
+        function generateRecommendedPlan(eligibleCourses, completedCourses) {
+            if (eligibleCourses.length === 0) {
+                return [];
+            }
+            
+            // Calculate scores for all eligible courses
+            const scoredCourses = eligibleCourses.map(course => ({
+                course: course,
+                score: calculateRecommendationScore(course, eligibleCourses, completedCourses)
+            }));
+            
+            // Sort by score (descending)
+            scoredCourses.sort((a, b) => b.score - a.score);
+            
+            // Select 4-5 courses with balanced workload
+            const recommended = [];
+            let totalDifficulty = 0;
+            const maxDifficulty = 12; // Allow max 4 medium courses or equivalent
+            
+            for (const item of scoredCourses) {
+                const course = item.course;
+                const difficulty = getDifficultyScore(course.difficulty);
+                
+                if (recommended.length >= 5) break;
+                
+                // Check if adding this course would exceed workload
+                if (totalDifficulty + difficulty <= maxDifficulty || recommended.length < 3) {
+                    recommended.push(course);
+                    totalDifficulty += difficulty;
+                }
+            }
+            
+            // Ensure we have at least 4 courses if available
+            if (recommended.length < 4 && scoredCourses.length >= 4) {
+                recommended.length = 0;
+                totalDifficulty = 0;
+                for (let i = 0; i < Math.min(5, scoredCourses.length); i++) {
+                    recommended.push(scoredCourses[i].course);
+                }
+            }
+            
+            return recommended;
+        }
+
+        function renderCourseCard(course, isRecommended = false) {
+            const prereqText = course.prerequisites && course.prerequisites.length > 0
+                ? `Prerequisites: ${course.prerequisites.join(', ')}`
+                : 'No prerequisites';
+            
+            const coreqText = course.corequisites && course.corequisites.length > 0
+                ? `Co-requisites: ${course.corequisites.join(', ')}`
+                : '';
+            
+            return `
+                <div class="course-card ${isRecommended ? 'recommended' : ''}">
+                    <div class="course-code">${course.code}</div>
+                    <div class="course-name">${course.name}</div>
+                    <div class="course-meta-info">
+                        <div><strong>Credits:</strong> ${course.credits}</div>
+                        <div class="prerequisites">${prereqText}</div>
+                        ${coreqText ? `<div class="prerequisites">${coreqText}</div>` : ''}
+                        <span class="difficulty-badge difficulty-${course.difficulty}">
+                            ${course.difficulty.toUpperCase()}
+                        </span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generatePlan() {
+            try {
+                // Validate inputs
+                if (courseCatalog.length === 0) {
+                    alert('No courses available in the catalog.');
+                    return;
+                }
+                
+                if (completedCourses.length === 0) {
+                    alert('Please check at least one course you have completed.');
+                    return;
+                }
+                
+                // Get eligible courses
+                const eligibleCourses = getEligibleCourses(courseCatalog, completedCourses);
+                
+                // Generate recommended plan
+                const recommendedPlan = generateRecommendedPlan(eligibleCourses, completedCourses);
+                
+                // Display results
+                const resultsDiv = document.getElementById('results');
+                resultsDiv.style.display = 'block';
+                
+                // Render eligible courses
+                const eligibleDiv = document.getElementById('eligibleCourses');
+                if (eligibleCourses.length === 0) {
+                    eligibleDiv.innerHTML = '<div class="empty-state">No eligible courses found. You may have completed all available courses or need to complete more prerequisites.</div>';
+                } else {
+                    eligibleDiv.innerHTML = eligibleCourses.map(course => 
+                        renderCourseCard(course, false)
+                    ).join('');
+                }
+                
+                // Render recommended plan
+                const recommendedDiv = document.getElementById('recommendedPlan');
+                if (recommendedPlan.length === 0) {
+                    recommendedDiv.innerHTML = '<div class="empty-state">No recommended courses available.</div>';
+                } else {
+                    recommendedDiv.innerHTML = recommendedPlan.map(course => 
+                        renderCourseCard(course, true)
+                    ).join('');
+                }
+                
+                // Scroll to results
+                resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                
+            } catch (error) {
+                alert('Error processing data: ' + error.message);
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
